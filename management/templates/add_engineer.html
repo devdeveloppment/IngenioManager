@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<h1 class="mb-4">Ajouter un ingénieur au projet {{ projet.nom }}</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form|crispy }}
+    <button type="submit" class="btn btn-success">Ajouter</button>
+    <a href="{% url 'detail_projet' projet.pk %}" class="btn btn-secondary">Annuler</a>
+</form>
+{% endblock %}

@@ -1,0 +1,234 @@
+{% extends 'index.html' %}
+
+{% block Body %}
+
+<style>
+    /* Base styles simplifiés */
+    body {
+        font-family: Arial, sans-serif;
+        background: #f7f7f7;
+        padding: 2rem 0;
+        color: #333;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+        color: #222;
+        font-weight: bold;
+    }
+
+    .form-container {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .required::after {
+        content: " *";
+        color: #e53e3e;
+        font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 1rem;
+        font-family: inherit;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    textarea:focus,
+    select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 5px rgba(102, 126, 234, 0.5);
+    }
+
+    textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .checkbox-group {
+        max-height: 200px;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 1rem;
+        background: #fafafa;
+    }
+
+    .checkbox-item {
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+        margin-right: 0.7rem;
+        width: 18px;
+        height: 18px;
+    }
+
+    .checkbox-item label {
+        margin: 0;
+        font-weight: normal;
+        color: #333;
+    }
+
+    .button-group {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    button {
+        padding: 0.8rem 2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 6px;
+        cursor: pointer;
+        border: none;
+        font-family: inherit;
+        transition: background-color 0.3s ease;
+    }
+
+    button[type="submit"] {
+        background-color: #667eea;
+        color: white;
+    }
+
+    button[type="submit"]:hover {
+        background-color: #5566cc;
+    }
+
+    button.secondary {
+        background-color: #ccc;
+        color: #333;
+    }
+
+    button.secondary:hover {
+        background-color: #bbb;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+        .button-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="form-container">
+        <h1>Formulaire de Projet</h1>
+        
+        <form id="projetForm" method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="nom" class="required">Nom du projet</label>
+                <input type="text" id="nom" name="nom" maxlength="200" required placeholder="Saisissez le nom de votre projet...">
+            </div>
+            
+            <div class="form-group">
+                <label for="description" class="required">Description</label>
+                <textarea id="description" name="description" required placeholder="Décrivez votre projet en détail..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="date_debut" class="required">Date de début</label>
+                <input type="date" id="date_debut" name="date_debut" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="date_fin" class="required">Date de fin</label>
+                <input type="date" id="date_fin" name="date_fin" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="etat" class="required">État du projet</label>
+                <select id="etat" name="etat" required>
+                    <option value="PL" selected>Planification</option>
+                    <option value="EC">En cours</option>
+                    <option value="TE">Terminé</option>
+                    <option value="AN">Annulé</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="chef_projet">Chef de projet</label>
+                <select id="chef_projet" name="chef_projet">
+                    <option value="">-- Sélectionner un chef de projet --</option>
+                    {% for ing in Membres %}
+                        <option value="{{ing.id}}">{{ing.nom}} {{ing.prenom}} - {{ing.categorie.libeller}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Membres de l'équipe</label>
+                <div class="checkbox-group">
+                    {% for ing in Membres %}
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="membre1_{{ing.id}}" name="membres_{{ing.id}}" value="{{ing.id}}">
+                            <label for="membre1_{{ing.id}}">
+                                {{ing.nom}} {{ing.prenom}} - {{ing.categorie.libeller}}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="client" class="required">Client</label>
+                <select id="client" name="client" required>
+                    <option value="">-- Sélectionner un client --</option>
+                    {% for client in Clients %}
+                        <option value="{{ client.id }}">{{ client.nom }} ({{ client.email }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="secondary" onclick="resetForm()">Annuler</button>
+                <button type="submit" id="submitBtn">Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

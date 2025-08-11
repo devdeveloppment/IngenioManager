@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Ajouter une expérience à {{ ingenieur }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Ajouter</button>
+        <a href="{% url 'detailIngenieur' ingenieur.id %}" class="btn btn-secondary">Retour</a>
+    </form>
+</div>
+{% endblock %}

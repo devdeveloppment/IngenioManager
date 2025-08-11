@@ -1,0 +1,204 @@
+{% extends 'index.html' %}
+{% load crispy_forms_tags %}
+
+{% block Body %}
+<style>
+    body {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 100vh;
+        font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    
+    .container-fluid {
+        padding: 2rem 1rem;
+    }
+    
+    .card {
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        background: #ffffff;
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-header {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        border: none;
+        padding: 2rem;
+        position: relative;
+    }
+    
+    .card-header::before {
+        display: none;
+    }
+    
+    .card-header h3 {
+        font-size: 2rem;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .card-body {
+        font-size: 1.1rem;
+        padding: 2.5rem;
+        background: #ffffff;
+    }
+    
+    .form-control {
+        font-size: 1rem !important;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        transition: all 0.2s ease;
+        background: #ffffff;
+    }
+    
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        background: #ffffff;
+        outline: none;
+    }
+    
+    .form-label, .form-group label {
+        font-size: 1rem !important;
+        font-weight: 500;
+        color: #374151;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .btn-lg {
+        font-size: 1.1rem;
+        padding: 0.875rem 2rem;
+        border-radius: 8px;
+        font-weight: 500;
+        background: #2563eb;
+        border: none;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-lg::before {
+        display: none;
+    }
+    
+    .btn-lg:hover {
+        background: #1d4ed8;
+        box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+        transform: translateY(-1px);
+    }
+    
+    .btn-lg:hover::before {
+        display: none;
+    }
+    
+    .btn-lg:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    }
+    
+    /* Animation d'apparition */
+    .card {
+        animation: slideUp 0.6s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Effets pour les champs de formulaire */
+    .form-group {
+        position: relative;
+    }
+    
+    /* Responsive design amélioré */
+    @media (max-width: 991px) {
+        .card { 
+            max-width: 100%; 
+            margin: 0 0.5rem;
+            border-radius: 10px;
+        }
+        .card-body { 
+            padding: 2rem 1.5rem; 
+        }
+        .card-header {
+            padding: 1.5rem;
+        }
+        .card-header h3 {
+            font-size: 1.75rem;
+        }
+        .btn-lg {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .container-fluid {
+            padding: 1rem 0.5rem;
+        }
+        .card-header h3 {
+            font-size: 1.5rem;
+        }
+        .card-body {
+            padding: 1.5rem 1rem;
+        }
+    }
+    
+    /* Amélioration pour les appareils tactiles */
+    @media (hover: none) {
+        .card:hover {
+            transform: none;
+        }
+        .btn-lg:hover {
+            transform: none;
+        }
+    }
+</style>
+
+<div class="container-fluid mt-5">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3>Ajouter un client</h3>
+                </div>
+                <div class="card-body">
+                    <form action="" method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <div class="form-group text-center">
+                            <button type="submit" class="btn btn-success btn-lg mt-3">Soumettre</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
