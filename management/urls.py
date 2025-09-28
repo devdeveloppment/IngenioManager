@@ -1,5 +1,6 @@
 
 
+
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic import RedirectView  # <-- Importe RedirectView
@@ -8,6 +9,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
+    path('espace-ingenieur/', views.espace_ingenieur, name='espace_ingenieur'),
     
     path('acceuil/', views.Accueil, name='acceuil'),
     

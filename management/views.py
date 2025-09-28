@@ -1,3 +1,88 @@
+from django.contrib.auth.decorators import login_required
+
+# Vue pour l'espace ingénieur
+@login_required
+def espace_ingenieur(request):
+    # Notifications dynamiques (à adapter selon ton modèle Notification)
+    nb_notifications = 0
+    # Exemple : si tu ajoutes un modèle Notification lié à Ingenieur, fais :
+    # nb_notifications = Notification.objects.filter(ingenieur=ingenieur, lu=False).count() if ingenieur else 0
+    # On suppose que l'utilisateur est lié à un objet Ingenieur via un champ OneToOne ou ForeignKey
+
+    ingenieur = Ingenieur.objects.filter(email=request.user.email).first()
+
+    if not ingenieur:
+        context = {
+            'ingenieur': None,
+            'projets_infos': [],
+            'nb_projets': 0,
+            'nb_en_cours': 0,
+            'nb_termines': 0,
+            'nb_en_attente': 0,
+            'nb_annules': 0,
+            'progression_moyenne': None,
+            'echeances_semaine': 0,
+            'echeances_mois': 0,
+            'nb_notifications': 0,
+            'erreur_ingenieur': "Aucun ingénieur n'est lié à votre compte utilisateur ({{ request.user.email }}). Contactez l'administrateur."
+        }
+        return render(request, 'espace_ingenieur/espace_ingenieur.html', context)
+
+    # Récupère tous les projets
+    tous_projets = Projet.objects.all()
+    projets_infos = []
+    # Pour les stats, on compte les projets où l'ingénieur est membre ou chef
+    projets_perso = []
+    for projet in tous_projets:
+        equipe = Ingenieur.objects.filter(projets__projet=projet)
+        chef = projet.chef_projet
+        est_membre = equipe.filter(id=ingenieur.id).exists()
+        est_chef = chef and chef.id == ingenieur.id
+        # Pour stats
+        if est_membre or est_chef:
+            projets_perso.append(projet)
+        projets_infos.append({
+            'projet': projet,
+            'equipe': equipe,
+            'chef': chef,
+            'est_membre': est_membre,
+            'est_chef': est_chef
+        })
+
+    # Statistiques dynamiques
+    nb_projets = len(projets_perso)
+    nb_en_cours = sum(1 for p in projets_perso if p.etat == 'EC')
+    nb_termines = sum(1 for p in projets_perso if p.etat == 'TE')
+    nb_en_attente = sum(1 for p in projets_perso if p.etat == 'PL')
+    nb_annules = sum(1 for p in projets_perso if p.etat == 'AN')
+
+    # Progression moyenne (si champ progression existe, sinon None)
+    progressions = [getattr(p, 'progression', None) for p in projets_perso if hasattr(p, 'progression') and getattr(p, 'progression', None) is not None]
+    progression_moyenne = round(sum(progressions) / len(progressions), 1) if progressions else None
+
+    # Échéances (projets qui finissent cette semaine/mois)
+    from datetime import date, timedelta
+    today = date.today()
+    semaine_fin = today + timedelta(days=7)
+    mois_fin = today.replace(day=28) + timedelta(days=4)
+    mois_fin = mois_fin - timedelta(days=mois_fin.day)
+    echeances_semaine = sum(1 for p in projets_perso if p.date_fin >= today and p.date_fin <= semaine_fin)
+    echeances_mois = sum(1 for p in projets_perso if p.date_fin >= today and p.date_fin <= mois_fin)
+
+    context = {
+        'ingenieur': ingenieur,
+        'projets_infos': projets_infos,
+        'nb_projets': nb_projets,
+        'nb_en_cours': nb_en_cours,
+        'nb_termines': nb_termines,
+        'nb_en_attente': nb_en_attente,
+        'nb_annules': nb_annules,
+        'progression_moyenne': progression_moyenne,
+        'echeances_semaine': echeances_semaine,
+        'echeances_mois': echeances_mois,
+        'nb_notifications': nb_notifications,
+    }
+    return render(request, 'espace_ingenieur/espace_ingenieur.html', context)
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
@@ -70,11 +155,26 @@ def modifyIngenieur(request,id):
     return render (request, 'modi_Ingenieur.html', {'form':form, 'Ingenieur':ingenieur})
 
 def inscription(request):
+    from django.contrib import messages
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
-            form.save()
-            return redirect('connexion')
+            user = form.save()
+            # Création automatique de l'objet Ingenieur lié à l'utilisateur
+            Ingenieur.objects.create(
+                nom=user.username,
+                prenom="",
+                age=0,
+                niveaux_etude="Non renseigné",
+                niveaux_experience="Non renseigné",
+                email=user.email,
+                telephone="",
+                categorie=Categorie.objects.first(),  # à adapter selon ton besoin
+                dteNaissance="2000-01-01"
+            )
+            return redirect('espace_ingenieur')
+        else:
+            messages.error(request, "Erreur lors de l'inscription. Veuillez vérifier les champs du formulaire.")
     else:
         form = CustomUserCreationForm()
     return render(request, 'inscription.html', {'form': form})
@@ -86,7 +186,7 @@ def connexion(request):
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
-            return redirect('acceuil')
+            return redirect('espace_ingenieur')
         else:
             messages.error(request, 'Nom d\'utilisateur ou mot de passe incorrect.')
     return render(request, 'connexion.html')
@@ -231,8 +331,10 @@ def detailIngenieur(request, id):
 
 def supprimerProjet(request, id):
     projet = get_object_or_404(Projet, id=id)
-    projet.delete()
-    return redirect('listeProjet')
+    if request.method == 'POST':
+        projet.delete()
+        return redirect('listeProjet')
+    return render(request, 'delete_projet.html', {'projet': projet})
 
 
 

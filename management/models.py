@@ -1,7 +1,11 @@
+
+
 from django.db import models
+from django.utils import timezone
 
 
 # Create your models here.
+
 
 class Categorie(models.Model):
     libeller = models.CharField(default=100)
@@ -13,8 +17,9 @@ class Ingenieur(models.Model):
     nom = models.CharField(max_length=100)
     prenom = models.CharField(max_length=100)
     age = models.IntegerField()
+    niveaux_etude = models.CharField(max_length=255, default="Non renseigné")
     niveaux_experience = models.CharField(max_length=255)
-    email = models.EmailField()
+    email = models.EmailField(unique=True)
     telephone = models.CharField(max_length=15)
     categorie = models.ForeignKey(Categorie, on_delete=models.CASCADE, related_name='ingenieurs')
     dteNaissance = models.DateField()
@@ -54,6 +59,7 @@ class Projet(models.Model):
     etat = models.CharField(max_length=2, choices=ETAT_CHOICES, default='PL')
     chef_projet = models.ForeignKey(Ingenieur, on_delete=models.SET_NULL, null=True, related_name='projets_diriges')
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name='projets')
+    image = models.ImageField(upload_to='projets/', null=True, blank=True)
     
     def _str_(self):
         return self.nom

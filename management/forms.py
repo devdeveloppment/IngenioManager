@@ -1,7 +1,9 @@
 from dataclasses import fields
 from django.forms import ModelForm
 from .models import Categorie, Ingenieur, Projet, Client
+
 from django.contrib.auth.forms import UserCreationForm, forms
+from django.contrib.auth.models import User
 
 
 class CategorieForm(ModelForm):
@@ -33,7 +35,8 @@ class CustomUserCreationForm(UserCreationForm):
         strip=False,
     )
     class Meta(UserCreationForm.Meta):
-            fields = UserCreationForm.Meta.fields + ("password1", "password2")
+        model = User
+        fields = ("username", "password1", "password2")
 
 class ProjetForm(ModelForm):
     class Meta:

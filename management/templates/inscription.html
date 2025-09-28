@@ -1,4 +1,4 @@
-{% comment %} {% load crispy_forms_tags %} {% endcomment %}
+{% load crispy_forms_tags %}
 <div class="registration-container">
     <div class="registration-wrapper">
         <div class="registration-form">
@@ -10,11 +10,30 @@
                 <p class="subtitle">Rejoignez notre plateforme dès aujourd'hui</p>
             </div>
             
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="error">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
             <form method="post" action="{% url 'inscription' %}" class="form-content">
+                {% if form.errors %}
+                <div class="error">
+                    <ul class="errorlist">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li>{{ error|escape }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error|escape }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
                 {% csrf_token %}
                 
                 <div class="form-group">
-                    {{ form.as_p }}
+                    {{ form|crispy }}
                 </div>
                 
                 <button type="submit" class="submit-btn">

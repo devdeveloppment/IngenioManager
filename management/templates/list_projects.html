@@ -3,230 +3,546 @@
 {% block Body %}
 
 <style>
-    /* --- Styles améliorés et organisés --- */
+    /* --- Variables CSS pour une meilleure cohérence --- */
+    :root {
+        --primary-color: #3498db;
+        --primary-hover: #2980b9;
+        --success-color: #2ecc71;
+        --success-hover: #27ae60;
+        --danger-color: #e74c3c;
+        --danger-hover: #c0392b;
+        --warning-color: #f39c12;
+        --warning-hover: #e67e22;
+        --dark-color: #2c3e50;
+        --light-gray: #f8f9fa;
+        --border-color: #dee2e6;
+        --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        --shadow-hover: 0 8px 15px rgba(0, 0, 0, 0.15);
+        --border-radius: 8px;
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
     .container {
-        max-width: 1200px;
+        max-width: 1400px;
         margin: 0 auto 50px auto;
-        padding: 0 15px;
+        padding: 0 20px;
     }
     
     h1 {
-        color: #2c3e50;
-        margin-bottom: 20px;
+        color: var(--dark-color);
+        margin-bottom: 30px;
         text-align: center;
         font-weight: 700;
+        font-size: 2.5rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--success-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
     }
     
     .actions-bar {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 20px;
-        flex-wrap: wrap;
-        gap: 10px;
+        margin-bottom: 25px;
+        gap: 20px;
+        padding: 20px;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
     }
     
     .search-container {
         display: flex;
         gap: 10px;
         flex: 1;
-        max-width: 500px;
+        max-width: 600px;
+        position: relative;
     }
     
     .search-container input {
         flex: 1;
-        padding: 8px 12px;
-        border: 1px solid #ddd;
-        border-radius: 4px;
-        font-size: 14px;
-        transition: border-color 0.3s;
+        padding: 12px 20px 12px 45px;
+        border: 2px solid var(--border-color);
+        border-radius: 25px;
+        font-size: 16px;
+        transition: var(--transition);
+        background: var(--light-gray);
     }
     
     .search-container input:focus {
-        border-color: #3498db;
+        border-color: var(--primary-color);
         outline: none;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
     }
     
-    button, .a {
-        background-color: #3498db;
+    .search-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #7f8c8d;
+        font-size: 18px;
+        z-index: 1;
+    }
+    
+    .clear-search {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #7f8c8d;
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 50%;
+        transition: var(--transition);
+        display: none;
+    }
+    
+    .clear-search:hover {
+        background: #f0f0f0;
+        color: var(--danger-color);
+    }
+    
+    button, .btn {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
         color: white;
         border: none;
-        padding: 8px 15px;
+        padding: 12px 20px;
         font-size: 14px;
-        border-radius: 4px;
+        border-radius: 25px;
         cursor: pointer;
-        transition: background-color 0.3s;
+        transition: var(--transition);
         display: inline-flex;
         align-items: center;
-        gap: 5px;
+        gap: 8px;
         text-decoration: none;
         user-select: none;
+        font-weight: 600;
+        box-shadow: var(--shadow);
     }
     
-    button:hover, .a:hover {
-        background-color: #2980b9;
+    button:hover, .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-hover);
         text-decoration: none;
         color: white;
     }
     
     .create-btn {
-        background-color: #2ecc71;
+        background: linear-gradient(135deg, var(--success-color), var(--success-hover));
+        animation: pulse 2s infinite;
     }
     
-    .create-btn:hover {
-        background-color: #27ae60;
+    @keyframes pulse {
+        0% { box-shadow: var(--shadow); }
+        50% { box-shadow: 0 0 20px rgba(46, 204, 113, 0.4); }
+        100% { box-shadow: var(--shadow); }
+    }
+    
+    .filters-card {
+        background: white;
+        padding: 20px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 25px;
+        transition: var(--transition);
+    }
+    
+    .filters-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .filters-title {
+        font-weight: 700;
+        color: var(--dark-color);
+        margin: 0;
+    }
+    
+    .clear-filters {
+        background: var(--danger-color);
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 15px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    
+    .clear-filters:hover {
+        background: var(--danger-hover);
     }
     
     .filters {
-        display: flex;
-        gap: 15px;
-        margin-bottom: 20px;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
     }
     
     .filter-group {
         display: flex;
-        align-items: center;
+        flex-direction: column;
         gap: 8px;
     }
     
     .filter-group label {
         font-weight: 600;
-        color: #2c3e50;
+        color: var(--dark-color);
+        font-size: 14px;
     }
     
-    .filter-group select {
-        padding: 6px 10px;
-        border: 1px solid #ddd;
-        border-radius: 4px;
+    .filter-group select, .filter-group input[type="date"] {
+        padding: 10px 15px;
+        border: 2px solid var(--border-color);
+        border-radius: var(--border-radius);
         font-size: 14px;
+        transition: var(--transition);
+        background: white;
+    }
+    
+    .filter-group select:focus, .filter-group input[type="date"]:focus {
+        border-color: var(--primary-color);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    
+    .results-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 15px 20px;
+        background: var(--light-gray);
+        border-radius: var(--border-radius);
+        border-left: 4px solid var(--primary-color);
+    }
+    
+    .projects-count {
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+    
+    .sort-options {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .sort-btn {
+        background: white;
+        color: var(--dark-color);
+        border: 1px solid var(--border-color);
+        padding: 8px 12px;
+        font-size: 12px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    
+    .sort-btn.active {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
     }
     
     .projects-table {
         width: 100%;
         border-collapse: collapse;
-        background-color: white;
-        border-radius: 8px;
+        background: white;
+        border-radius: var(--border-radius);
         overflow: hidden;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        box-shadow: var(--shadow);
         font-size: 14px;
+        margin-bottom: 25px;
     }
     
     .projects-table th,
     .projects-table td {
-        padding: 12px 15px;
+        padding: 15px;
         text-align: left;
-        border-bottom: 1px solid #ddd;
+        border-bottom: 1px solid var(--border-color);
         vertical-align: middle;
     }
     
     .projects-table th {
-        background-color: #f2f2f2;
+        background: linear-gradient(135deg, var(--light-gray), #e9ecef);
         font-weight: 700;
-        color: #2c3e50;
+        color: var(--dark-color);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        cursor: pointer;
+        user-select: none;
+        transition: var(--transition);
+    }
+    
+    .projects-table th:hover {
+        background: linear-gradient(135deg, #e9ecef, #dee2e6);
+    }
+    
+    .projects-table th.sortable::after {
+        content: ' ↕️';
+        opacity: 0.5;
+        margin-left: 5px;
+    }
+    
+    .projects-table th.sort-asc::after {
+        content: ' ↑';
+        opacity: 1;
+    }
+    
+    .projects-table th.sort-desc::after {
+        content: ' ↓';
+        opacity: 1;
     }
     
     .projects-table tr:last-child td {
         border-bottom: none;
     }
     
-    .projects-table tr:hover {
-        background-color: #f9f9f9;
+    .projects-table tbody tr {
+        transition: var(--transition);
+        cursor: pointer;
     }
     
-    /* Badges dynamique selon statut */
+    .projects-table tbody tr:hover {
+        background: var(--light-gray);
+        transform: scale(1.01);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
     .status-badge {
-        padding: 5px 12px;
+        padding: 6px 15px;
         border-radius: 20px;
         font-size: 12px;
-        font-weight: 600;
+        font-weight: 700;
         text-transform: uppercase;
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         white-space: nowrap;
+        transition: var(--transition);
+    }
+    
+    .status-badge::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        animation: pulse-dot 2s infinite;
+    }
+    
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.7; transform: scale(1.2); }
     }
     
     .status-planning {
-        background-color: #f1c40f;
-        color: #7f6500;
+        background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+        color: #856404;
+    }
+    
+    .status-planning::before {
+        background: #856404;
     }
     
     .status-progress {
-        background-color: #3498db;
-        color: white;
+        background: linear-gradient(135deg, #cce5ff, #74b9ff);
+        color: #004085;
+    }
+    
+    .status-progress::before {
+        background: #004085;
     }
     
     .status-completed {
-        background-color: #2ecc71;
-        color: white;
+        background: linear-gradient(135deg, #d1eddd, #55a3ff);
+        color: #155724;
+    }
+    
+    .status-completed::before {
+        background: #155724;
     }
     
     .status-cancelled {
-        background-color: #e74c3c;
-        color: white;
+        background: linear-gradient(135deg, #f8d7da, #fd79a8);
+        color: #721c24;
+    }
+    
+    .status-cancelled::before {
+        background: #721c24;
     }
     
     .action-icons {
         display: flex;
-        gap: 10px;
+        gap: 12px;
         font-size: 18px;
+        justify-content: center;
     }
     
     .action-icon {
         cursor: pointer;
-        color: #7f8c8d;
-        transition: color 0.3s;
+        padding: 8px;
+        border-radius: 50%;
+        transition: var(--transition);
         user-select: none;
+        border: none;
+        background: transparent;
+        font-size: 16px;
     }
     
-    .edit-icon:hover {
-        color: #3498db;
-    }
-    
-    .delete-icon:hover {
-        color: #e74c3c;
+    .details-icon {
+        color: var(--primary-color);
+        background: rgba(52, 152, 219, 0.1);
     }
     
     .details-icon:hover {
-        color: #2c3e50;
+        background: var(--primary-color);
+        color: white;
+        transform: scale(1.1);
+    }
+    
+    .edit-icon {
+        color: var(--warning-color);
+        background: rgba(243, 156, 18, 0.1);
+    }
+    
+    .edit-icon:hover {
+        background: var(--warning-color);
+        color: white;
+        transform: scale(1.1);
+    }
+    
+    .delete-icon {
+        color: var(--danger-color);
+        background: rgba(231, 76, 60, 0.1);
+    }
+    
+    .delete-icon:hover {
+        background: var(--danger-color);
+        color: white;
+        transform: scale(1.1);
     }
     
     .pagination {
         display: flex;
         justify-content: center;
-        margin-top: 20px;
-        gap: 5px;
+        align-items: center;
+        margin-top: 30px;
+        gap: 10px;
         flex-wrap: wrap;
     }
     
     .pagination button {
-        background-color: #f2f2f2;
-        color: #333;
-        border: 1px solid #ddd;
-        padding: 5px 10px;
-        min-width: 30px;
+        background: white;
+        color: var(--dark-color);
+        border: 2px solid var(--border-color);
+        padding: 10px 15px;
+        min-width: 45px;
         cursor: pointer;
-        transition: background-color 0.3s;
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+        font-weight: 600;
     }
     
     .pagination button.active {
-        background-color: #3498db;
+        background: var(--primary-color);
         color: white;
-        border-color: #3498db;
-        cursor: default;
+        border-color: var(--primary-color);
+        transform: scale(1.1);
+        box-shadow: var(--shadow);
     }
     
-    .pagination button:hover:not(.active) {
-        background-color: #ddd;
+    .pagination button:hover:not(.active):not(:disabled) {
+        background: var(--light-gray);
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+    }
+    
+    .pagination button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .pagination-info {
+        color: var(--dark-color);
+        font-weight: 600;
+        margin: 0 20px;
     }
     
     .empty-state {
         text-align: center;
-        padding: 50px 0;
+        padding: 60px 20px;
         color: #7f8c8d;
-        font-size: 16px;
+        font-size: 18px;
+        background: linear-gradient(135deg, var(--light-gray), #e9ecef);
+        border-radius: var(--border-radius);
     }
     
-    @media (max-width: 768px) {
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+    
+    .loading-spinner {
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+    }
+    
+    .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid var(--border-color);
+        border-top: 4px solid var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .bulk-actions {
+        display: none;
+        background: white;
+        padding: 15px;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 20px;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .bulk-actions.show {
+        display: flex;
+    }
+    
+    .bulk-select {
+        margin-right: 10px;
+    }
+    
+    .export-btn {
+        background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        margin-left: auto;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .container {
+            padding: 0 15px;
+        }
+        
         .actions-bar {
             flex-direction: column;
             align-items: stretch;
@@ -236,94 +552,186 @@
             max-width: 100%;
         }
         
+        .filters {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+    }
+    
+    @media (max-width: 768px) {
+        h1 {
+            font-size: 2rem;
+        }
+        
         .projects-table {
             display: block;
             overflow-x: auto;
+            white-space: nowrap;
         }
         
-        .filters {
+        .results-info {
             flex-direction: column;
-            align-items: flex-start;
+            gap: 15px;
+            text-align: center;
+        }
+        
+        .sort-options {
+            justify-content: center;
+        }
+        
+        .action-icons {
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .pagination {
+            gap: 5px;
+        }
+        
+        .pagination button {
+            padding: 8px 10px;
+            min-width: 35px;
+            font-size: 12px;
+        }
+        
+        .pagination-info {
+            width: 100%;
+            text-align: center;
+            margin: 10px 0;
         }
     }
 </style>
 
 <div class="container">
-    <h1>Liste des Projets</h1>
+    <h1>🚀 Gestion des Projets</h1>
     
     <div class="actions-bar">
         <div class="search-container" role="search">
+            <span class="search-icon">🔍</span>
             <input 
                 type="search" 
                 id="searchInput" 
-                placeholder="Rechercher un projet..." 
+                placeholder="Rechercher par nom, client, chef de projet..." 
                 aria-label="Rechercher un projet"
-                oninput="applyFilters()"
             >
-            <button type="button" onclick="applyFilters()" aria-label="Rechercher les projets">Rechercher</button>
+            <button type="button" class="clear-search" id="clearSearch" title="Effacer la recherche">✕</button>
         </div>
         
-        <a href="{% url 'creer_projet' %}" class="create-btn a" aria-label="Créer un nouveau projet">
-            <span>+</span> Nouveau Projet
+        <a href="{% url 'creer_projet' %}" class="create-btn btn" aria-label="Créer un nouveau projet">
+            <span>➕</span> Nouveau Projet
         </a>
     </div>
     
-    <div class="filters" aria-label="Filtres des projets">
-        <div class="filter-group">
-            <label for="statusFilter">État :</label>
-            <select id="statusFilter" onchange="applyFilters()" aria-controls="projectsTable">
-                <option value="">Tous</option>
-                <option value="PL">Planification</option>
-                <option value="EC">En cours</option>
-                <option value="TE">Terminé</option>
-                <option value="AN">Annulé</option>
-            </select>
+    <div class="filters-card" id="filtersCard">
+        <div class="filters-header">
+            <h3 class="filters-title"> Filtres avancés</h3>
+            <button type="button" class="clear-filters" onclick="clearAllFilters()">Réinitialiser</button>
         </div>
         
-        <div class="filter-group">
-            <label for="projectLeadFilter">Chef de projet :</label>
-            <select id="projectLeadFilter" onchange="applyFilters()" aria-controls="projectsTable">
-                <option value="">Tous</option>
-                {% for ing in ings %}
-                    <option value="{{ ing.id }}">{{ ing.nom }} - {{ ing.prenom }}</option>
-                {% endfor %}
-            </select>
+        <div class="filters" aria-label="Filtres des projets">
+            <div class="filter-group">
+                <label for="statusFilter"> État :</label>
+                <select id="statusFilter">
+                    <option value="">Tous les états</option>
+                    <option value="PL"> Planification</option>
+                    <option value="EC"> En cours</option>
+                    <option value="TE"> Terminé</option>
+                    <option value="AN"> Annulé</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="projectLeadFilter">👤 Chef de projet :</label>
+                <select id="projectLeadFilter">
+                    <option value="">Tous les chefs</option>
+                    {% for ing in ings %}
+                        <option value="{{ ing.id }}">{{ ing.nom }} {{ ing.prenom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="dateFromFilter"> Date début :</label>
+                <input type="date" id="dateFromFilter">
+            </div>
+            
+            <div class="filter-group">
+                <label for="dateToFilter"> Date fin :</label>
+                <input type="date" id="dateToFilter">
+            </div>
+            
+            <div class="filter-group">
+                <label for="clientFilter"> Client :</label>
+                <select id="clientFilter">
+                    <option value="">Tous les clients</option>
+                    {% for client in clients %}
+                        <option value="{{ client.id }}">{{ client.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
         </div>
-        
-        <div class="filter-group">
-            <label for="dateFilter">Période :</label>
-            <select id="dateFilter" onchange="applyFilters()" aria-controls="projectsTable">
-                <option value="">Toutes</option>
-                <option value="current">En cours</option>
-                <option value="upcoming">À venir</option>
-                <option value="past">Terminés</option>
-            </select>
+    </div>
+    
+    <div class="bulk-actions" id="bulkActions">
+        <input type="checkbox" id="selectAll" class="bulk-select">
+        <label for="selectAll">Sélectionner tout</label>
+        <button type="button" class="btn" onclick="bulkDelete()">🗑️ Supprimer sélection</button>
+        <button type="button" class="btn export-btn" onclick="exportSelected()"> Exporter</button>
+    </div>
+    
+    <div class="results-info">
+        <div class="projects-count" id="projectsCount">
+            Affichage de <strong id="currentCount">{{ projets|length }}</strong> projet(s) sur <strong id="totalCount">{{ projets|length }}</strong>
         </div>
+        <div class="sort-options">
+            <span>Trier par :</span>
+            <button type="button" class="sort-btn active" data-sort="nom">Nom</button>
+            <button type="button" class="sort-btn" data-sort="date_debut">Date début</button>
+            <button type="button" class="sort-btn" data-sort="etat">État</button>
+            <button type="button" class="sort-btn" data-sort="client">Client</button>
+        </div>
+    </div>
+    
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
     </div>
     
     <table class="projects-table" id="projectsTable" role="table" aria-label="Liste des projets">
         <thead>
             <tr role="row">
-                <th role="columnheader">Nom</th>
-                <th role="columnheader">Client</th>
-                <th role="columnheader">Date de début</th>
-                <th role="columnheader">Date de fin</th>
-                <th role="columnheader">État</th>
-                <th role="columnheader">Chef de projet</th>
-                <th role="columnheader">Actions</th>
+                <th><input type="checkbox" id="headerCheckbox"></th>
+                <th class="sortable" data-sort="nom" role="columnheader"> Nom</th>
+                <th class="sortable" data-sort="client" role="columnheader"> Client</th>
+                <th class="sortable" data-sort="date_debut" role="columnheader"> Date début</th>
+                <th class="sortable" data-sort="date_fin" role="columnheader"> Date fin</th>
+                <th class="sortable" data-sort="etat" role="columnheader"> État</th>
+                <th class="sortable" data-sort="chef_projet" role="columnheader"> Chef de projet</th>
+                <th role="columnheader"> Actions</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody id="projectsTableBody">
             {% for project in projets %}
-                <tr role="row" data-status="{{ project.etat }}" data-lead="{{ project.chef_projet_id }}" data-start="{{ project.date_debut }}" data-end="{{ project.date_fin }}">
-                    <td>{{ project.nom }}</td>
+                <tr role="row" 
+                    data-id="{{ project.id }}"
+                    data-status="{{ project.etat }}" 
+                    data-lead="{{ project.chef_projet.id }}" 
+                    data-client="{{ project.client.id }}"
+                    data-start="{{ project.date_debut|date:'Y-m-d' }}" 
+                    data-end="{{ project.date_fin|date:'Y-m-d' }}"
+                    data-name="{{ project.nom|lower }}"
+                    data-client-name="{{ project.client.nom|lower }}"
+                    data-lead-name="{{ project.chef_projet.nom|lower }} {{ project.chef_projet.prenom|lower }}">
+                    <td><input type="checkbox" class="row-checkbox" value="{{ project.id }}"></td>
+                    <td><strong>{{ project.nom }}</strong></td>
                     <td>{{ project.client.nom }}</td>
                     <td>{{ project.date_debut|date:"d/m/Y" }}</td>
                     <td>{{ project.date_fin|date:"d/m/Y" }}</td>
                     <td>
                         <span class="status-badge
-                            {% if project.etat == 'Planification' %}status-planning{% elif project.etat == 'En cours' %}status-progress{% elif project.etat == 'Terminé' %}status-completed{% elif project.etat == 'Annulé' %}status-cancelled{% endif %}
-                        ">
+                            {% if project.etat == 'Planification' %}status-planning
+                            {% elif project.etat == 'En cours' %}status-progress
+                            {% elif project.etat == 'Terminé' %}status-completed
+                            {% elif project.etat == 'Annulé' %}status-cancelled
+                            {% endif %}">
                             {{ project.etat }}
                         </span>
                     </td>
@@ -331,105 +739,656 @@
                     <td class="action-icons" role="cell" aria-label="Actions">
                         <a href="{% url 'detail_projet' project.id %}" class="action-icon details-icon" title="Voir détails" aria-label="Voir détails du projet">👁️</a>
                         <button type="button" class="action-icon edit-icon" title="Modifier" aria-label="Modifier le projet" onclick="editProject({{ project.id }})">✏️</button>
-                        <button type="button" class="action-icon delete-icon" title="Supprimer" aria-label="Supprimer le projet" onclick="deleteProject({{ project.id }})">🗑️</button>
+                        <button type="button" class="action-icon delete-icon" title="Supprimer" aria-label="Supprimer le projet" onclick="deleteProject({{ project.id }}, '{{ project.nom }}')">🗑️</button>
                     </td>
                 </tr>
             {% empty %}
                 <tr>
-                    <td colspan="7" class="empty-state">Aucun projet trouvé.</td>
+                    <td colspan="8" class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <div>Aucun projet trouvé.</div>
+                        <div style="margin-top: 20px;">
+                            <a href="{% url 'creer_projet' %}" class="create-btn btn">Créer le premier projet</a>
+                        </div>
+                    </td>
                 </tr>
             {% endfor %}
         </tbody>
     </table>
     
-    <div class="pagination" aria-label="Pagination des projets">
-        <!-- Pagination dynamique à implémenter -->
+    <div class="pagination" id="pagination" aria-label="Pagination des projets">
+        <!-- Pagination générée dynamiquement -->
     </div>
 </div>
 
 <script>
-    // --- Fonctions JS pour recherche et filtres combinés ---
-    function applyFilters() {
+// Configuration
+const ITEMS_PER_PAGE = 10;
+let currentPage = 1;
+let currentSort = { field: 'nom', direction: 'asc' };
+let allRows = [];
+let filteredRows = [];
+let selectedRows = new Set();
+
+// Initialisation
+document.addEventListener('DOMContentLoaded', function() {
+    initializeTable();
+    setupEventListeners();
+    applyFilters();
+});
+
+function initializeTable() {
+    const tableBody = document.getElementById('projectsTableBody');
+    allRows = Array.from(tableBody.querySelectorAll('tr[data-id]'));
+    filteredRows = [...allRows];
+}
+
+function setupEventListeners() {
+    // Recherche
+    const searchInput = document.getElementById('searchInput');
+    const clearSearch = document.getElementById('clearSearch');
+    
+    searchInput.addEventListener('input', debounce(handleSearch, 300));
+    clearSearch.addEventListener('click', () => {
+        searchInput.value = '';
+        clearSearch.style.display = 'none';
+        applyFilters();
+    });
+    
+    // Filtres
+    document.querySelectorAll('#statusFilter, #projectLeadFilter, #dateFromFilter, #dateToFilter, #clientFilter').forEach(filter => {
+        filter.addEventListener('change', applyFilters);
+    });
+    
+    // Tri
+    document.querySelectorAll('.sortable').forEach(header => {
+        header.addEventListener('click', () => handleSort(header.dataset.sort));
+    });
+    
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            handleSort(btn.dataset.sort);
+        });
+    });
+    
+    // Sélection
+    document.getElementById('headerCheckbox').addEventListener('change', handleSelectAll);
+    document.getElementById('selectAll').addEventListener('change', handleSelectAll);
+    
+    // Filtres en temps réel
+    document.querySelectorAll('.filter-group select, .filter-group input').forEach(filter => {
+        filter.addEventListener('change', debounce(applyFilters, 100));
+    });
+}
+
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+function handleSearch() {
+    const searchTerm = document.getElementById('searchInput').value.trim();
+    const clearBtn = document.getElementById('clearSearch');
+    
+    clearBtn.style.display = searchTerm ? 'block' : 'none';
+    applyFilters();
+}
+
+function applyFilters() {
+    showLoading(true);
+    
+    setTimeout(() => {
         const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
         const statusFilter = document.getElementById('statusFilter').value;
-        const projectLeadFilter = document.getElementById('projectLeadFilter').value;
-        const dateFilter = document.getElementById('dateFilter').value;
+        const leadFilter = document.getElementById('projectLeadFilter').value;
+        const clientFilter = document.getElementById('clientFilter').value;
+        const dateFromFilter = document.getElementById('dateFromFilter').value;
+        const dateToFilter = document.getElementById('dateToFilter').value;
         
-        const table = document.getElementById('projectsTable');
-        const rows = table.tBodies[0].rows;
-        const today = new Date();
-        
-        let hasVisibleRows = false;
-        
-        for (let row of rows) {
-            let show = true;
-
-            // Recherche texte sur le nom et client
-            const nom = row.cells[0].textContent.toLowerCase();
-            const client = row.cells[1].textContent.toLowerCase();
-            if (searchTerm && !(nom.includes(searchTerm) || client.includes(searchTerm))) {
-                show = false;
-            }
-
-            // Filtre statut (valeurs codées)
-            const etat = row.getAttribute('data-status').toLowerCase();
-            if (statusFilter) {
-                const mapping = {
-                    'pl': 'planification',
-                    'ec': 'en cours',
-                    'te': 'terminé',
-                    'an': 'annulé'
-                };
-                if (mapping[statusFilter] !== etat) {
-                    show = false;
+        filteredRows = allRows.filter(row => {
+            // Recherche textuelle
+            if (searchTerm) {
+                const searchableText = `${row.dataset.name} ${row.dataset.clientName} ${row.dataset.leadName}`;
+                if (!searchableText.includes(searchTerm)) {
+                    return false;
                 }
             }
             
-            // Filtre chef de projet
-            const leadId = row.getAttribute('data-lead');
-            if (projectLeadFilter && projectLeadFilter !== leadId) {
-                show = false;
+            // Filtre par statut
+            if (statusFilter && row.dataset.status !== statusFilter) {
+                return false;
             }
             
-            // Filtre date
-            if (dateFilter) {
-                const startDate = new Date(row.getAttribute('data-start'));
-                const endDate = new Date(row.getAttribute('data-end'));
+            // Filtre par chef de projet
+            if (leadFilter && row.dataset.lead !== leadFilter) {
+                return false;
+            }
+            
+            // Filtre par client
+            if (clientFilter && row.dataset.client !== clientFilter) {
+                return false;
+            }
+            
+            // Filtre par date
+            if (dateFromFilter) {
+                if (new Date(row.dataset.start) < new Date(dateFromFilter)) {
+                    return false;
+                }
+            }
+            
+            if (dateToFilter) {
+                if (new Date(row.dataset.end) > new Date(dateToFilter)) {
+                    return false;
+                }
+            }
+            
+            return true;
+        });
+        
+        // Appliquer le tri
+        applySorting();
+        
+        // Mettre à jour l'affichage
+        currentPage = 1;
+        updateDisplay();
+        updateCounters();
+        showLoading(false);
+    }, 100);
+}
+
+function applySorting() {
+    filteredRows.sort((a, b) => {
+        let aValue = getSortValue(a, currentSort.field);
+        let bValue = getSortValue(b, currentSort.field);
+        
+        // Gestion des types de données
+        if (currentSort.field.includes('date')) {
+            aValue = new Date(aValue);
+            bValue = new Date(bValue);
+        } else if (typeof aValue === 'string') {
+            aValue = aValue.toLowerCase();
+            bValue = bValue.toLowerCase();
+        }
+        
+        let result = 0;
+        if (aValue < bValue) result = -1;
+        if (aValue > bValue) result = 1;
+        
+        return currentSort.direction === 'desc' ? -result : result;
+    });
+}
+
+function getSortValue(row, field) {
+    switch (field) {
+        case 'nom':
+            return row.dataset.name;
+        case 'client':
+            return row.dataset.clientName;
+        case 'date_debut':
+            return row.dataset.start;
+        case 'date_fin':
+            return row.dataset.end;
+        case 'etat':
+            return row.dataset.status;
+        case 'chef_projet':
+            return row.dataset.leadName;
+        default:
+            return '';
+    }
+}
+
+function handleSort(field) {
+    if (currentSort.field === field) {
+        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+    } else {
+        currentSort.field = field;
+        currentSort.direction = 'asc';
+    }
+    
+    // Mise à jour visuelle des en-têtes
+    document.querySelectorAll('.sortable').forEach(header => {
+        header.classList.remove('sort-asc', 'sort-desc');
+        if (header.dataset.sort === field) {
+            header.classList.add(currentSort.direction === 'asc' ? 'sort-asc' : 'sort-desc');
+        }
+    });
+    
+    applyFilters();
+}
+
+function updateDisplay() {
+    const tableBody = document.getElementById('projectsTableBody');
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    const endIndex = startIndex + ITEMS_PER_PAGE;
+    const pageRows = filteredRows.slice(startIndex, endIndex);
+    
+    // Masquer toutes les lignes
+    allRows.forEach(row => row.style.display = 'none');
+    
+    // Afficher les lignes de la page courante
+    pageRows.forEach(row => {
+        row.style.display = '';
+        updateRowCheckbox(row);
+    });
+    
+    // Afficher message si vide
+    updateEmptyState();
+    
+    // Mettre à jour la pagination
+    updatePagination();
+    
+    // Animation d'apparition
+    pageRows.forEach((row, index) => {
+        setTimeout(() => {
+            row.style.transform = 'translateX(-20px)';
+            row.style.opacity = '0';
+            row.style.transition = 'all 0.3s ease';
+            setTimeout(() => {
+                row.style.transform = 'translateX(0)';
+                row.style.opacity = '1';
+            }, 50);
+        }, index * 50);
+    });
+}
+
+function updateRowCheckbox(row) {
+    const checkbox = row.querySelector('.row-checkbox');
+    const rowId = row.dataset.id;
+    checkbox.checked = selectedRows.has(rowId);
+    checkbox.addEventListener('change', () => handleRowSelect(rowId, checkbox.checked));
+}
+
+function handleRowSelect(rowId, isSelected) {
+    if (isSelected) {
+        selectedRows.add(rowId);
+    } else {
+        selectedRows.delete(rowId);
+    }
+    updateBulkActions();
+    updateSelectAllCheckbox();
+}
+
+function handleSelectAll() {
+    const isChecked = document.getElementById('headerCheckbox').checked || document.getElementById('selectAll').checked;
+    const visibleRows = filteredRows.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+    
+    visibleRows.forEach(row => {
+        const rowId = row.dataset.id;
+        const checkbox = row.querySelector('.row-checkbox');
+        checkbox.checked = isChecked;
+        
+        if (isChecked) {
+            selectedRows.add(rowId);
+        } else {
+            selectedRows.delete(rowId);
+        }
+    });
+    
+    updateBulkActions();
+    updateSelectAllCheckbox();
+}
+
+function updateSelectAllCheckbox() {
+    const visibleRows = filteredRows.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+    const visibleSelected = visibleRows.filter(row => selectedRows.has(row.dataset.id));
+    
+    const headerCheckbox = document.getElementById('headerCheckbox');
+    const selectAllCheckbox = document.getElementById('selectAll');
+    
+    const isAllSelected = visibleRows.length > 0 && visibleSelected.length === visibleRows.length;
+    const isSomeSelected = visibleSelected.length > 0;
+    
+    headerCheckbox.checked = isAllSelected;
+    selectAllCheckbox.checked = isAllSelected;
+    headerCheckbox.indeterminate = isSomeSelected && !isAllSelected;
+    selectAllCheckbox.indeterminate = isSomeSelected && !isAllSelected;
+}
+
+function updateBulkActions() {
+    const bulkActions = document.getElementById('bulkActions');
+    if (selectedRows.size > 0) {
+        bulkActions.classList.add('show');
+    } else {
+        bulkActions.classList.remove('show');
+    }
+}
+
+function updateEmptyState() {
+    const tableBody = document.getElementById('projectsTableBody');
+    let emptyRow = tableBody.querySelector('.empty-state-row');
+    
+    if (filteredRows.length === 0) {
+        if (!emptyRow) {
+            emptyRow = document.createElement('tr');
+            emptyRow.className = 'empty-state-row';
+            emptyRow.innerHTML = `
+                <td colspan="8" class="empty-state">
+                    <div class="empty-state-icon">🔍</div>
+                    <div>Aucun projet ne correspond à vos critères de recherche.</div>
+                    <div style="margin-top: 20px;">
+                        <button type="button" class="btn" onclick="clearAllFilters()">Réinitialiser les filtres</button>
+                    </div>
+                </td>
+            `;
+            tableBody.appendChild(emptyRow);
+        }
+        emptyRow.style.display = '';
+    } else {
+        if (emptyRow) {
+            emptyRow.style.display = 'none';
+        }
+    }
+}
+
+function updateCounters() {
+    document.getElementById('currentCount').textContent = filteredRows.length;
+    document.getElementById('totalCount').textContent = allRows.length;
+    
+    // Animation du compteur
+    const counter = document.getElementById('currentCount');
+    counter.style.transform = 'scale(1.2)';
+    counter.style.color = 'var(--primary-color)';
+    setTimeout(() => {
+        counter.style.transform = 'scale(1)';
+        counter.style.color = 'inherit';
+    }, 200);
+}
+
+function updatePagination() {
+    const pagination = document.getElementById('pagination');
+    const totalPages = Math.ceil(filteredRows.length / ITEMS_PER_PAGE);
+    
+    if (totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+    }
+    
+    let paginationHTML = '';
+    
+    // Bouton précédent
+    paginationHTML += `
+        <button type="button" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+            ⬅️ Précédent
+        </button>
+    `;
+    
+    // Numéros de page
+    const startPage = Math.max(1, currentPage - 2);
+    const endPage = Math.min(totalPages, currentPage + 2);
+    
+    if (startPage > 1) {
+        paginationHTML += `<button type="button" onclick="goToPage(1)">1</button>`;
+        if (startPage > 2) {
+            paginationHTML += `<span style="padding: 0 10px;">...</span>`;
+        }
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+        paginationHTML += `
+            <button type="button" onclick="goToPage(${i})" class="${i === currentPage ? 'active' : ''}">
+                ${i}
+            </button>
+        `;
+    }
+    
+    if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+            paginationHTML += `<span style="padding: 0 10px;">...</span>`;
+        }
+        paginationHTML += `<button type="button" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+    }
+    
+    // Bouton suivant
+    paginationHTML += `
+        <button type="button" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+            Suivant ➡️
+        </button>
+    `;
+    
+    // Info pagination
+    const startItem = (currentPage - 1) * ITEMS_PER_PAGE + 1;
+    const endItem = Math.min(currentPage * ITEMS_PER_PAGE, filteredRows.length);
+    paginationHTML += `
+        <div class="pagination-info">
+            ${startItem}-${endItem} sur ${filteredRows.length}
+        </div>
+    `;
+    
+    pagination.innerHTML = paginationHTML;
+}
+
+function goToPage(page) {
+    const totalPages = Math.ceil(filteredRows.length / ITEMS_PER_PAGE);
+    if (page < 1 || page > totalPages) return;
+    
+    currentPage = page;
+    updateDisplay();
+    
+    // Smooth scroll vers le tableau
+    document.getElementById('projectsTable').scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'start' 
+    });
+}
+
+function showLoading(show) {
+    const spinner = document.getElementById('loadingSpinner');
+    const table = document.getElementById('projectsTable');
+    
+    spinner.style.display = show ? 'flex' : 'none';
+    table.style.opacity = show ? '0.5' : '1';
+}
+
+function clearAllFilters() {
+    // Réinitialiser tous les filtres
+    document.getElementById('searchInput').value = '';
+    document.getElementById('statusFilter').selectedIndex = 0;
+    document.getElementById('projectLeadFilter').selectedIndex = 0;
+    document.getElementById('clientFilter').selectedIndex = 0;
+    document.getElementById('dateFromFilter').value = '';
+    document.getElementById('dateToFilter').value = '';
+    document.getElementById('clearSearch').style.display = 'none';
+    
+    // Réinitialiser le tri
+    currentSort = { field: 'nom', direction: 'asc' };
+    document.querySelectorAll('.sortable').forEach(header => {
+        header.classList.remove('sort-asc', 'sort-desc');
+    });
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.sort === 'nom') {
+            btn.classList.add('active');
+        }
+    });
+    
+    // Réappliquer les filtres
+    applyFilters();
+    
+    // Animation de réinitialisation
+    const filtersCard = document.getElementById('filtersCard');
+    filtersCard.style.transform = 'scale(0.98)';
+    setTimeout(() => {
+        filtersCard.style.transform = 'scale(1)';
+    }, 150);
+}
+
+// Actions sur les projets
+function editProject(projectId) {
+    if (confirm('Rediriger vers la page d\'édition du projet ?')) {
+    window.location.href = `/projet/modifier/${projectId}/`;
+    }
+}
+
+function deleteProject(projectId, projectName) {
+    if (confirm(`Êtes-vous sûr de vouloir supprimer le projet "${projectName}" ?\n\nCette action est irréversible.`)) {
+        showLoading(true);
+        
+        // Simulation d'une requête de suppression
+    fetch(`/projet/supprimer/${projectId}/`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => {
+            if (response.ok) {
+                // Supprimer la ligne du tableau
+                const row = document.querySelector(`tr[data-id="${projectId}"]`);
+                if (row) {
+                    row.style.animation = 'slideOut 0.3s ease-out forwards';
+                    setTimeout(() => {
+                        row.remove();
+                        allRows = allRows.filter(r => r.dataset.id !== projectId);
+                        applyFilters();
+                    }, 300);
+                }
                 
-                if (dateFilter === 'current' && !(startDate <= today && endDate >= today)) {
-                    show = false;
-                } else if (dateFilter === 'upcoming' && !(startDate > today)) {
-                    show = false;
-                } else if (dateFilter === 'past' && !(endDate < today)) {
-                    show = false;
-                }
+                showNotification('Projet supprimé avec succès', 'success');
+            } else {
+                showNotification('Erreur lors de la suppression', 'error');
             }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            showNotification('Erreur de connexion', 'error');
+        })
+        .finally(() => {
+            showLoading(false);
+        });
+    }
+}
+
+function bulkDelete() {
+    if (selectedRows.size === 0) return;
+    
+    if (confirm(`Supprimer ${selectedRows.size} projet(s) sélectionné(s) ?\n\nCette action est irréversible.`)) {
+        showLoading(true);
+        
+        // Ici, vous implémenteriez la suppression en lot
+        setTimeout(() => {
+            selectedRows.forEach(rowId => {
+                const row = document.querySelector(`tr[data-id="${rowId}"]`);
+                if (row) {
+                    row.remove();
+                }
+            });
             
-            row.style.display = show ? '' : 'none';
-            if (show) hasVisibleRows = true;
-        }
-        
-        // Affichage message vide si aucun résultat
-        const emptyMessage = document.querySelector('.empty-state');
-        if (emptyMessage) {
-            emptyMessage.style.display = hasVisibleRows ? 'none' : 'block';
-        }
-        
-        table.style.display = hasVisibleRows ? 'table' : 'none';
+            allRows = allRows.filter(row => !selectedRows.has(row.dataset.id));
+            selectedRows.clear();
+            updateBulkActions();
+            applyFilters();
+            showLoading(false);
+            showNotification('Projets supprimés avec succès', 'success');
+        }, 1000);
+    }
+}
+
+function exportSelected() {
+    if (selectedRows.size === 0) {
+        showNotification('Aucun projet sélectionné', 'warning');
+        return;
     }
     
-    // Actions sur projets
-    function editProject(id) {
-        window.location.href = `/projets/${id}/modifier/`;
-    }
+    // Ici, vous implémenteriez l'export
+    showNotification(`Export de ${selectedRows.size} projet(s) en cours...`, 'info');
     
-    function deleteProject(id) {
-        if (confirm("Êtes-vous sûr de vouloir supprimer ce projet ?")) {
-            // Logique de suppression ici, par exemple fetch API
-            alert(`Projet ${id} supprimé avec succès !`);
-            // Optionnel : retirer la ligne du DOM ou recharger la page
+    // Simulation d'export
+    setTimeout(() => {
+        showNotification('Export terminé !', 'success');
+    }, 2000);
+}
+
+// Fonctions utilitaires
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
         }
     }
+    return cookieValue;
+}
+
+function showNotification(message, type = 'info') {
+    // Créer une notification toast
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 600;
+        z-index: 10000;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+        max-width: 300px;
+    `;
+    
+    // Couleurs selon le type
+    switch (type) {
+        case 'success':
+            notification.style.background = 'linear-gradient(135deg, #2ecc71, #27ae60)';
+            break;
+        case 'error':
+            notification.style.background = 'linear-gradient(135deg, #e74c3c, #c0392b)';
+            break;
+        case 'warning':
+            notification.style.background = 'linear-gradient(135deg, #f39c12, #e67e22)';
+            break;
+        default:
+            notification.style.background = 'linear-gradient(135deg, #3498db, #2980b9)';
+    }
+    
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    // Animation d'entrée
+    setTimeout(() => {
+        notification.style.transform = 'translateX(0)';
+    }, 100);
+    
+    // Auto-suppression
+    setTimeout(() => {
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => {
+            document.body.removeChild(notification);
+        }, 300);
+    }, 4000);
+}
+
+// Animation CSS pour la suppression
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideOut {
+        0% {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        100% {
+            opacity: 0;
+            transform: translateX(-100%);
+        }
+    }
+`;
+document.head.appendChild(style);
 </script>
 
 {% endblock %}
